@@ -4,12 +4,12 @@ agent = []
 lock_version = 1
 declaration_hash_version = 1
 declaration_hash = "sha256:87c27d684e2d713c05f96465366efa7a558f7152dfc200c774ccf5e55ee6381a"
-generated_by = "grim 0.14.3"
-generated_at = "2026-10-11T19:27:43Z"
+generated_by = "grim 0.17.0"
+generated_at = "2026-12-02T17:38:28Z"
 
 [[skill]]
 name = "code-docs-cleanup"
-pinned = "ghcr.io/ocx-sh/lore/code-docs-cleanup@sha256:4b312606567dab8769e98fcf9770072bc425e6f2e9d1b71a3638e9c60bcaed18"
+pinned = "ghcr.io/ocx-sh/lore/code-docs-cleanup:latest@sha256:3951e99376a27f2a4e542f59164e44211f5ad8f299bf62432e254f1f114ad6ba"
 
 [[skill.bundles]]
 repo = "ghcr.io/ocx-sh/lore/code-docs-essentials"
@@ -20,26 +20,42 @@ repo = "ghcr.io/ocx-sh/lore/typescript-essentials"
 tag = "latest"
 
 [[skill]]
+name = "code-docs-reference"
+pinned = "ghcr.io/ocx-sh/lore/code-docs-reference:0@sha256:2e8564f0cd61424e2921040f61f40e578fae61cdfac37736d7edcabc436b857a"
+
+[[skill]]
+name = "css-theming-reference"
+pinned = "ghcr.io/ocx-sh/lore/css-theming-reference:0@sha256:4d99b66679672e9663bdc6f689b81dc41f9d64ffdff64e61d3b79ffb51bdfcf7"
+
+[[skill]]
 name = "docs-instrument"
-pinned = "ghcr.io/ocx-sh/lore/docs-instrument@sha256:fb3e1c487517dfacac9761ad95070479faa77a7a089e8fb61219dd813f92213b"
+pinned = "ghcr.io/ocx-sh/lore/docs-instrument:latest@sha256:9ef3f683001dd05f0297b2515bab4231826a1518d62a00f18c47c20a276badcc"
 bundle = "ghcr.io/ocx-sh/lore/docs-essentials"
 bundle_tag = "latest"
 
 [[skill]]
 name = "docs-plan"
-pinned = "ghcr.io/ocx-sh/lore/docs-plan@sha256:09751a25d1535543ac0cae1a52273ec3e1938b9db577b83509de025508757180"
+pinned = "ghcr.io/ocx-sh/lore/docs-plan:latest@sha256:311b5da3a083e04e82a06f83a13983e731eee27512e57ca26d3e1da4c5852b0e"
 bundle = "ghcr.io/ocx-sh/lore/docs-essentials"
 bundle_tag = "latest"
 
 [[skill]]
+name = "docs-quality-reference"
+pinned = "ghcr.io/ocx-sh/lore/docs-quality-reference:0@sha256:a7cf6bd0a284f9c0ee7d36b5a8ba56251cca0f5822b68cce1f47fb9a281658a6"
+
+[[skill]]
 name = "docs-review"
-pinned = "ghcr.io/ocx-sh/lore/docs-review@sha256:e3a08c62f16489d01c00d702fc780c485d85f0cf3f22948e3d07ba09c7e0a3f4"
+pinned = "ghcr.io/ocx-sh/lore/docs-review:latest@sha256:ab38a96db2d2106b657fd0cc91ff3f0ee68fe6e7f737744e92b1e7655a296700"
 bundle = "ghcr.io/ocx-sh/lore/docs-essentials"
 bundle_tag = "latest"
 
+[[skill]]
+name = "typescript-quality-reference"
+pinned = "ghcr.io/ocx-sh/lore/typescript-quality-reference:0@sha256:0e50a254808aabdb2a50b57f524c280fef73e17b75384eef6df974907c4749f2"
+
 [[rule]]
 name = "code-docs"
-pinned = "ghcr.io/ocx-sh/lore/code-docs@sha256:0f0e026af937583e31a597a7d6b98b352ac7fefda15dd2e2c000ec31f857883a"
+pinned = "ghcr.io/ocx-sh/lore/code-docs:latest@sha256:8ff5b00d106dfc077892d78a43beeb4c82438aedd4af4f2834368083c1454f13"
 
 [[rule.bundles]]
 repo = "ghcr.io/ocx-sh/lore/code-docs-essentials"
@@ -49,27 +65,47 @@ tag = "latest"
 repo = "ghcr.io/ocx-sh/lore/typescript-essentials"
 tag = "latest"
 
+[[rule.requires]]
+kind = "skill"
+name = "code-docs-reference"
+id = "./code-docs-reference:0"
+
 [[rule]]
 name = "css-theming"
-pinned = "ghcr.io/ocx-sh/lore/css-theming@sha256:3cd9068e71aab8cc32b827b876da8894bf75f7c603270a4471f67f3434a2b800"
+pinned = "ghcr.io/ocx-sh/lore/css-theming:latest@sha256:8bac05c9d669563a69ccd54ff5ab5c9368c58a0b83da984d3779d6e51c29131e"
+
+[[rule.requires]]
+kind = "skill"
+name = "css-theming-reference"
+id = "./css-theming-reference:0"
 
 [[rule]]
 name = "docs-quality"
-pinned = "ghcr.io/ocx-sh/lore/docs-quality@sha256:065355e0be2ce30d340c71b57bb10c5360a954a166023199535cedee56cee96c"
+pinned = "ghcr.io/ocx-sh/lore/docs-quality:latest@sha256:607b47b4f22092611fdc3eddd3f56f4f03bfef9b96ed1727d333db8185b41bfe"
 bundle = "ghcr.io/ocx-sh/lore/docs-essentials"
 bundle_tag = "latest"
 
+[[rule.requires]]
+kind = "skill"
+name = "docs-quality-reference"
+id = "./docs-quality-reference:0"
+
 [[rule]]
 name = "typescript-packaging"
-pinned = "ghcr.io/ocx-sh/lore/typescript-packaging@sha256:bb84da4598396e188bb370f191832cc5f988214303f0a1a6c5c18ed9d1bee7de"
+pinned = "ghcr.io/ocx-sh/lore/typescript-packaging:latest@sha256:a3f315e3aeabc2d711d500dfd5e1deba4dcc20b353806e61a37074da6c5c469a"
 bundle = "ghcr.io/ocx-sh/lore/typescript-essentials"
 bundle_tag = "latest"
 
 [[rule]]
 name = "typescript-quality"
-pinned = "ghcr.io/ocx-sh/lore/typescript-quality@sha256:5df437c8dad6758409deac39b87c1f0c6f7846ee28e8be47ba9d7cbc696427aa"
+pinned = "ghcr.io/ocx-sh/lore/typescript-quality:latest@sha256:a610f17d64ddf8d097223916b3e8c0ad13bfd4accc4d2780cfd1b93cf1e2955d"
 bundle = "ghcr.io/ocx-sh/lore/typescript-essentials"
 bundle_tag = "latest"
+
+[[rule.requires]]
+kind = "skill"
+name = "typescript-quality-reference"
+id = "./typescript-quality-reference:0"
 
 [[bundle]]
 name = "code-docs-essentials"
