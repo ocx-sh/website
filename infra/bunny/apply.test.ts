@@ -24,7 +24,7 @@ const planned = (zone: string, legacy: Legacy = committed): Live[] =>
   planRules(zone, { legacy }).map((r, i) => ({
     ...r,
     ActionParameter1: r.ActionType === 17 ? String(storageId(r.ActionParameter2)) : r.ActionParameter1,
-    OrderIndex: i,
+    OrderIndex: i + 1,
     Guid: `g-${i}`,
   }));
 const storageId = (name: string) => STORAGE_ZONES.find((z) => z.Name === name)!.Id;
@@ -137,7 +137,7 @@ describe('apply to an empty zone', () => {
     expect(code).toBe(0);
     const plan = planRules('dev');
     expect(names(live(api))).toEqual(plan.map((r) => r.Description));
-    expect(live(api).map((r) => r.OrderIndex)).toEqual(plan.map((_, i) => i));
+    expect(live(api).map((r) => r.OrderIndex)).toEqual(plan.map((_, i) => i + 1));
   });
 
   it('is idempotent: a second run sends no write', async () => {
@@ -157,6 +157,15 @@ describe('apply to an empty zone', () => {
     const { code, api } = await run({ zone: 'preview:ocx', name: 'sh-ocx-preview-ocx' });
     expect(code).toBe(0);
     expect(names(live(api))).toEqual(['ocx:noindex', 'ocx:frame']);
+  });
+});
+
+describe('a planned index is never 0 (Bunny reads it as unset and leaves the rule where it was)', () => {
+  it('moves the first rule from a stray index back to the top and reads back equal', async () => {
+    const [first, ...rest] = planned('dev');
+    const { code, err } = await run({ rules: [...rest, { ...first!, OrderIndex: 21 }] });
+    expect(err).toBe('');
+    expect(code).toBe(0);
   });
 });
 
@@ -181,7 +190,7 @@ describe('OrderIndex stays unique on every write (Bunny rejects a duplicate)', (
   const seed = () =>
     planned('dev', before)
       .filter((r) => !String(r.Description).startsWith('ocx:catalog-'))
-      .map((r, i) => ({ ...r, OrderIndex: i }));
+      .map((r, i) => ({ ...r, OrderIndex: i + 1 }));
 
   it('the flip diff (deletes, reorders and creates together) applies without a duplicate index', async () => {
     const { code, err, api } = await run({ rules: seed(), legacy: after });

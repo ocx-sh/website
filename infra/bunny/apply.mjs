@@ -10,7 +10,8 @@ import { zoneSpec } from './zones.mjs';
 export const RULE_LIMIT = 50;
 const OWN_PREFIX = 'ocx:';
 // The compared fields match the recorded edge rules (fixtures/p*-pullzone.json): the live rule carries more, an
-// empty `ActionParameter2` can read back null, and the API keeps an `OrderIndex` as sent. ponytail: ceiling: the
+// empty `ActionParameter2` can read back null, and the API keeps an `OrderIndex` as sent, except 0, which it reads as
+// unset and leaves the rule where it was (so the plan counts from 1). ponytail: ceiling: the
 // four passes order by pattern only, so two rules that swap patterns with each other cannot be applied without a gap.
 /** The planned rule fields compared against the live zone; the live rule may carry more. */
 const FIELDS = [
@@ -87,7 +88,7 @@ const isOwn = (r) => r.Description?.startsWith(OWN_PREFIX) === true;
  * @returns {Diff}
  */
 function diff(plan, rules) {
-  const live = rules.map((r, i) => ({ ...r, OrderIndex: r.OrderIndex ?? i }));
+  const live = rules.map((r, i) => ({ ...r, OrderIndex: r.OrderIndex ?? i + 1 }));
   const names = new Set(plan.map((r) => r.Description));
   /** @type {Map<string, LiveRule>} */
   const byName = new Map();
@@ -200,7 +201,7 @@ export async function main({ argv, env, out, err, fetch, baseUrl, legacy }) {
     const client = createClient(env, { ...(fetch ? { fetch } : {}), ...(baseUrl ? { baseUrl } : {}) });
     const plan = await withStorageIds(
       client,
-      planRules(zone, legacy ? { legacy } : {}).map((r, OrderIndex) => ({ ...r, OrderIndex })),
+      planRules(zone, legacy ? { legacy } : {}).map((r, i) => ({ ...r, OrderIndex: i + 1 })),
     );
     const live = await findZone(client, pull);
     if (!live) throw new RefusalError(`no pull zone named ${pull}`);
@@ -217,11 +218,11 @@ export async function main({ argv, env, out, err, fetch, baseUrl, legacy }) {
     // the creates and updates that follow never meet an occupied index.
     const finalIndexes = new Set(plan.map((r) => r.OrderIndex));
     const planned = new Map(plan.map((r) => [r.Description, r.OrderIndex]));
-    const park = live.EdgeRules.map((r, i) => ({ ...r, OrderIndex: Number(r.OrderIndex ?? i) }))
+    const park = live.EdgeRules.map((r, i) => ({ ...r, OrderIndex: Number(r.OrderIndex ?? i + 1) }))
       .filter(isOwn)
       .filter((r) => finalIndexes.has(r.OrderIndex) && planned.get(String(r.Description)) !== r.OrderIndex)
       .sort((a, b) => a.OrderIndex - b.OrderIndex);
-    const top = Math.max(plan.length, ...live.EdgeRules.map((r, i) => Number(r.OrderIndex ?? i) + 1));
+    const top = Math.max(plan.length + 1, ...live.EdgeRules.map((r, i) => Number(r.OrderIndex ?? i + 1) + 1));
     const widening = d.update.filter((x) => !narrows(x.want, x.got));
     const narrowing = d.update.filter((x) => narrows(x.want, x.got));
     const lines = [
