@@ -154,6 +154,7 @@ export async function fakeApi(opts: FakeApiOptions): Promise<FakeApi> {
         }
         if (
           typeof body.OrderIndex === 'number' &&
+          body.OrderIndex !== 0 &&
           zone.EdgeRules.some((r, i) => i !== at && r.OrderIndex === body.OrderIndex)
         )
           return send(res, 400, {
@@ -167,6 +168,8 @@ export async function fakeApi(opts: FakeApiOptions): Promise<FakeApi> {
           OrderIndex: 0,
           ReadOnly: false,
           ...body,
+          // Bunny reads OrderIndex 0 as unset: an update keeps the rule's index (sh-ocx-dev, 2026-12-16).
+          ...(body.OrderIndex === 0 && at >= 0 ? { OrderIndex: zone.EdgeRules[at]!.OrderIndex } : {}),
           Guid: guid ?? `rule-${nextGuid++}`,
         };
         if (at >= 0) zone.EdgeRules[at] = rule;
