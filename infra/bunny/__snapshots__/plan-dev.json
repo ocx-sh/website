@@ -322,6 +322,25 @@
     {
       "ActionType": 17,
       "ActionParameter1": "",
+      "ActionParameter2": "sh-ocx-ocx-sdk-rust",
+      "TriggerMatchingType": 0,
+      "Enabled": true,
+      "Description": "ocx:repo-ocx-sdk-rust",
+      "Triggers": [
+        {
+          "Type": 0,
+          "PatternMatchingType": 0,
+          "Parameter1": "",
+          "PatternMatches": [
+            "https://sh-ocx-dev.b-cdn.net/integrations/rust",
+            "https://sh-ocx-dev.b-cdn.net/integrations/rust/*"
+          ]
+        }
+      ]
+    },
+    {
+      "ActionType": 17,
+      "ActionParameter1": "",
       "ActionParameter2": "sh-ocx-catalog",
       "TriggerMatchingType": 0,
       "Enabled": true,
