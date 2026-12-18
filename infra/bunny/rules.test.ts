@@ -166,6 +166,7 @@ describe('rule set and limits', () => {
         'repo-rules-ocx',
         'repo-find-ocx',
         'repo-ocx-sdk-rust',
+        'repo-ocx-sdk-java',
         'repo-catalog',
         'repo-www-setup',
         'repo-ocx',
@@ -177,8 +178,8 @@ describe('rule set and limits', () => {
     expect(ids('preview:ocx')).toHaveLength(2);
   });
 
-  it('commits 21 prod and 20 dev rules, prod within the plan ceiling', () => {
-    expect([planRules('prod').length, planRules('dev').length]).toEqual([21, 20]);
+  it('commits 22 prod and 21 dev rules, prod within the plan ceiling', () => {
+    expect([planRules('prod').length, planRules('dev').length]).toEqual([22, 21]);
     expect(planRules('prod').length).toBeLessThanOrEqual(PLAN_CEILING);
   });
 

@@ -341,6 +341,25 @@
     {
       "ActionType": 17,
       "ActionParameter1": "",
+      "ActionParameter2": "sh-ocx-ocx-sdk-java",
+      "TriggerMatchingType": 0,
+      "Enabled": true,
+      "Description": "ocx:repo-ocx-sdk-java",
+      "Triggers": [
+        {
+          "Type": 0,
+          "PatternMatchingType": 0,
+          "Parameter1": "",
+          "PatternMatches": [
+            "https://sh-ocx-dev.b-cdn.net/integrations/java",
+            "https://sh-ocx-dev.b-cdn.net/integrations/java/*"
+          ]
+        }
+      ]
+    },
+    {
+      "ActionType": 17,
+      "ActionParameter1": "",
       "ActionParameter2": "sh-ocx-catalog",
       "TriggerMatchingType": 0,
       "Enabled": true,
