@@ -68,3 +68,25 @@ set-env OCX_HOME $home/.ocx
 for tool [node pnpm] { echo (str:to-upper $tool) }
 if (has-env CI) { ocx install node:24 }
 ```
+
+```groovy title="build.gradle"
+plugins {
+    id 'sh.ocx'
+}
+
+ocx {
+    session { put(PublicEnv.HOME, 'x') } // block and call names are functions
+}
+tasks.register('run', OcxExec) { retries = 3 } // class names are variables
+```
+
+```kotlin title="build.gradle.kts"
+plugins {
+    id("sh.ocx")
+}
+
+ocx {
+    session { put(PublicEnv.HOME, "x") } // the same roles as Groovy
+}
+tasks.register<OcxExec>("run") { retries = 3 }
+```

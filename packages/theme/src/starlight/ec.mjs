@@ -3,6 +3,7 @@
 // token colours are `--ocx-color-code-*` variables: they switch per scheme, so no
 // second theme and no dark-mode switch. Editor `colors` stay unset (hex only).
 
+import { dedent } from './ec-dedent.mjs';
 import elvish from './elvish.tmLanguage.mjs';
 
 // No fontStyle anywhere: the design has no italics, comments included (owner decision 2026-09-28).
@@ -37,6 +38,28 @@ const pwshCommands = {
   ],
 };
 
+// Shiki's Groovy grammar scopes a call only as `a.b(` at expression level, so a block name (`plugins {`)
+// and a call inside arguments stay plain, and a class name takes `storage.type`, the keyword colour.
+// This injection scopes a name before `(` or `{` as a function and a capitalised word as a type.
+// A name after a type is a declaration the grammar scopes itself; taking it over would leave its rule open.
+// ponytail: two regex rules, not a parser; a declaration style they miss is a grammar change.
+const GROOVY_STATEMENTS =
+  'if|else|for|while|do|switch|case|catch|try|finally|return|new|throw|assert|synchronized|super|this|default';
+const groovyCalls = {
+  name: 'ocx-groovy-calls',
+  scopeName: 'ocx.injection.groovy',
+  injectTo: ['source.groovy'],
+  injectionSelector: 'L:source.groovy -string -comment',
+  patterns: [
+    {
+      match: `(?<![\\w$@])(?<![\\w>\\]]\\s)(?!(?:${GROOVY_STATEMENTS})\\b)[a-z_$][\\w$]*(?=\\s*[({])`,
+      name: 'entity.name.function.groovy',
+    },
+    // A capitalised word with a lower-case letter is a type; ALL_CAPS constants and `a.b.Type` paths are not.
+    { match: '(?<![\\w$@.])[A-Z][\\w$]*[a-z][\\w$]*', name: 'entity.name.type.class.groovy' },
+  ],
+};
+
 // fish, PowerShell and Elvish leave most of a command line unscoped, so a URL or path read as plain text
 // (PowerShell: as `/` operators). A bare word no grammar rule claims is an argument, a string as in sh.
 // `R:`: a grammar rule matching at the same position wins, so keywords, builtins and variables keep theirs.
@@ -64,12 +87,14 @@ const elvishCommands = {
 
 /** @type {import('@astrojs/starlight/expressive-code').StarlightExpressiveCodeOptions} */
 export const EXPRESSIVE_CODE = {
+  plugins: [dedent()],
   // Adds grammars on top of Shiki's full bundle (never a subset): Elvish has none upstream.
   // Starlark (Bazel BUILD and .bzl files) is a Python dialect with no grammar in Shiki: Python's highlights it.
   shiki: {
     langs: [
       { ...elvish, name: 'elvish', aliases: ['elv'] },
       pwshCommands,
+      groovyCalls,
       elvishCommands,
       bareArguments('fish'),
       bareArguments('powershell'),

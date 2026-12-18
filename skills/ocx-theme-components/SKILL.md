@@ -158,6 +158,18 @@ time, with no import and no script. Write the GitHub form; it reads the same in 
 
 Mermaid fences stay highlighted code. `Collapsible`, `Tabs` and other components still need `.mdx`.
 
+## Code blocks
+
+Expressive Code renders every fence, and the theme adds two behaviours.
+
+- **Shared indent.** A block loses the leading whitespace all its lines share, so paste a region from
+  inside a function as it is. The indent is a literal run of spaces and tabs: a block mixing the two,
+  one with a line at column 0, and a `diff` block stay as written. Line numbers, `{1-3}` and `ins`/`del`
+  ranges keep their lines. A consumer's own `plugins` add to the theme's.
+- **Groovy.** Gradle build scripts get function colours on block and call names (`plugins {`, `put(`) and
+  variable colours on class names. An injection grammar does it with two regex rules, so a rare style
+  stays plain. Kotlin needs nothing.
+
 ## Choosing between neighbours
 
 | Need | Use | Not |
