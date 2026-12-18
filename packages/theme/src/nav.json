@@ -61,6 +61,7 @@
     { "path": "/integrations/bazel/", "repo": "ocx-sh/rules_ocx", "search": true },
     { "path": "/integrations/python/", "repo": "ocx-sh/ocx-sdk-python", "search": true },
     { "path": "/integrations/rust/", "repo": "ocx-sh/ocx-sdk-rust", "search": true },
+    { "path": "/integrations/java/", "repo": "ocx-sh/ocx-sdk-java", "search": false },
     { "path": "/integrations/cmake/", "repo": "ocx-sh/find_ocx", "search": true },
     { "path": "/integrations/devcontainer/", "repo": "ocx-sh/devcontainer-features", "search": true },
     { "path": "/apps/catalog/", "repo": "ocx-sh/catalog", "search": true },
@@ -145,7 +146,7 @@
       "category": "sdks",
       "label": "Java",
       "meta": "ocx-sdk",
-      "desc": "The same resolver, on the JVM.",
+      "desc": "Java SDK and Gradle plugin for JVM builds (Kotlin, Groovy).",
       "planned": true
     },
     {
