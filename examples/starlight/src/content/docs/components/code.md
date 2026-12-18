@@ -32,6 +32,21 @@ import legacy from './legacy-theme';
 irm https://setup.ocx.sh/pwsh | iex
 ```
 
+## Shared indent
+
+A block loses the leading whitespace all its lines share, so a snippet cut from inside a function shows at
+its own depth. The indent below is eight spaces in the source; the block renders flush left, the
+nesting stays, and the copy button copies the flush text. A block with a line at column 0, one
+mixing tabs and spaces, and a `diff` block stay as written.
+
+```java title="Run.java" {3}
+        try {
+            run();
+        } catch (IOException e) {
+            log(e);
+        }
+```
+
 ## Languages
 
 One block per shell/language the site highlights, across every Expressive Code

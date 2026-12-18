@@ -21,6 +21,8 @@ const SAMPLES = {
   yaml: 'jobs:\n  build:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10',
   toml: '[tools]\nnode = "ocx.sh/nodejs/node:24"\nretries = 3',
   python: 'def main(n: int = 3) -> None:\n    print(f"hi {n}")  # c',
+  groovy: "plugins {\n    id 'sh.ocx'\n}\nocx {\n    retries = 3  // c\n}",
+  kotlin: 'plugins {\n    id("sh.ocx")\n}\nocx {\n    retries = 3  // c\n}',
 };
 
 const theme = EXPRESSIVE_CODE.themes?.[0];
@@ -70,6 +72,9 @@ const REQUIRED_LANGS = [
   'starlark', // langAlias to python (ec.mjs): Shiki ships none
   'bzl',
   'go',
+  'groovy',
+  'kotlin',
+  'java',
   'diff',
   'dockerfile',
   'ini',
@@ -207,9 +212,48 @@ describe('S-001 distinct colours per role', () => {
         HOME: 'string',
       },
     ],
+    // Gradle build scripts: Shiki's Groovy grammar leaves a block name, a call inside arguments and a class
+    // name (keyword colour) unscoped or mis-scoped; ec.mjs's injection gives them Kotlin's roles.
+    [
+      'groovy',
+      "plugins {\n    id 'sh.ocx'\n}\nocx {\n    session { put(PublicEnv.HOME, 'x') }  // c\n}\ntasks.register('run', OcxExec) {\n    retries = 3\n}",
+      {
+        plugins: 'function',
+        ocx: 'function',
+        session: 'function',
+        put: 'function',
+        register: 'function',
+        PublicEnv: 'variable',
+        OcxExec: 'variable',
+        "'sh.ocx'": 'string',
+        '3': 'number',
+        '// c': 'comment',
+      },
+    ],
+    [
+      'kotlin',
+      'ocx {\n    session { put(PublicEnv.HOME, "x") }\n}\ntasks.register<OcxExec>("run") {\n    retries = 3\n}',
+      {
+        ocx: 'function',
+        session: 'function',
+        register: 'function',
+        OcxExec: 'variable',
+        '"x"': 'string',
+        '3': 'number',
+      },
+    ],
   ] as const)('S-001: %s maps each role to its own token', async (language, code, expected) => {
     const roles = await roleOf(language, code);
     for (const [text, token] of Object.entries(expected)) expect(roles.get(text), `${language} ${text}`).toBe(token);
+  });
+
+  it('S-001: groovy injection: a control keyword before a bracket is no call, a constant and an import path are no type', async () => {
+    const roles = await roleOf('groovy', 'import sh.ocx.gradle.OcxExec\nif (ready) {\n    run(LIMIT)\n} else {\n}');
+    expect(roles.get('if')).toBe('keyword');
+    expect(roles.get('else')).toBe('keyword');
+    expect(roles.get('run')).toBe('function');
+    expect(roles.get('LIMIT')).not.toBe('variable');
+    expect([...roles.keys()].filter((t) => t.includes('OcxExec')).map((t) => roles.get(t))).not.toContain('variable');
   });
 
   it('comments render upright: no token is italic (the design has no italics)', async () => {

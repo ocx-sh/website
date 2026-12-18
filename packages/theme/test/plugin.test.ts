@@ -26,6 +26,7 @@ type AstroSetup = Parameters<NonNullable<AstroIntegration['hooks']['astro:config
 type EcTheme = { tokenColors?: { settings?: { foreground?: string } }[] };
 type EcOptions = {
   themes?: EcTheme[];
+  plugins?: { name: string }[];
   styleOverrides?: Record<string, unknown> & { frames?: Record<string, unknown> };
 };
 
@@ -554,6 +555,18 @@ describe('ocxTheme plugin', () => {
     expect(ec.styleOverrides?.codeBackground).toBe(defaults.styleOverrides?.codeBackground);
     expect(ec.styleOverrides?.frames?.terminalTitlebarDotsOpacity).toBe('0');
     expect(ec.themes).toEqual(defaults.themes);
+  });
+});
+
+describe('expressiveCode plugins', () => {
+  it('a consumer plugin adds to the theme dedent plugin, it does not replace it', async () => {
+    const own = { name: 'consumer-plugin' };
+    const names = (ec: EcOptions) => (ec.plugins ?? []).map((p) => p.name);
+    expect(names(ecOf((await setup()).resolved))).toEqual(['ocx-dedent']);
+    expect(names(ecOf((await setup({ expressiveCode: { plugins: [own] } })).resolved))).toEqual([
+      'ocx-dedent',
+      'consumer-plugin',
+    ]);
   });
 });
 

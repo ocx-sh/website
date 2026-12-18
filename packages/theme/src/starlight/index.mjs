@@ -457,6 +457,8 @@ function mergeEc(ec) {
     ...EXPRESSIVE_CODE,
     ...ec,
     styleOverrides: { ...base, ...own, frames: { ...base.frames, ...own.frames } },
+    // Consumer plugins add to the theme's (dedent), never replace them.
+    plugins: [...(EXPRESSIVE_CODE.plugins ?? []), ...(ec.plugins ?? [])],
     // Consumer grammars and aliases add to the theme's (Elvish, pwsh parameters, Starlark), never drop them.
     shiki: {
       ...baseShiki,
