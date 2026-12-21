@@ -16,7 +16,7 @@
     "@playwright/test": "^1.63.0",
     "@types/node": "^24.19.2",
     "@types/pngjs": "^6.0.5",
-    "astro": "7.3.5",
+    "astro": "7.5.1",
     "chrome-launcher": "1.2.1",
     "entities": "8.1.0",
     "eslint": "^10.9.0",
